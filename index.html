@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>English Coach</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <main id="screen-home" class="screen active"></main>
+  <main id="screen-session" class="screen">
+    <header class="sess-head">
+      <div class="sess-title" id="sess-title">Занятие</div>
+      <button class="chip ghost" id="btn-end">⏹ Закончить</button>
+    </header>
+    <div id="feed" class="feed"></div>
+    <div id="typing" class="typing hidden"><span class="dots"><i></i><i></i><i></i></span><span id="typing-label">думает…</span></div>
+    <footer class="composer" id="composer">
+      <div class="rec hidden" id="rec">
+        <button class="icon-btn" id="rec-cancel" aria-label="Отменить">✕</button>
+        <div class="rec-mid"><span class="rec-dot"></span><span id="rec-time">0:00</span><canvas id="rec-wave" width="200" height="28"></canvas></div>
+        <button class="send-btn" id="rec-send" aria-label="Отправить">➤</button>
+      </div>
+      <div class="write" id="write">
+        <textarea id="input" rows="1" placeholder="Ответ текстом…"></textarea>
+        <button class="send-btn hidden" id="send" aria-label="Отправить">➤</button>
+        <button class="mic-btn" id="mic" aria-label="Записать голос">🎙</button>
+      </div>
+    </footer>
+  </main>
+  <main id="screen-progress" class="screen"></main>
+  <nav class="tabs">
+    <button data-tab="home" class="active"><span>🏠</span>Главная</button>
+    <button data-tab="session"><span>💬</span>Занятие<i class="badge hidden" id="live-dot"></i></button>
+    <button data-tab="progress"><span>📊</span>Прогресс</button>
+  </nav>
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
