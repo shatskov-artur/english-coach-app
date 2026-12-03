@@ -10,33 +10,45 @@
 </head>
 <body>
 <div id="app">
+  <div id="banner" class="banner hidden"><span id="banner-text">Нет связи с ботом на ПК · повторяю…</span><button id="banner-retry">Повторить</button></div>
   <main id="screen-home" class="screen active"></main>
   <main id="screen-session" class="screen">
     <header class="sess-head">
-      <div class="sess-title" id="sess-title">Занятие</div>
-      <button class="chip ghost" id="btn-end">⏹ Закончить</button>
+      <div class="sess-top">
+        <div class="sess-title" id="sess-title">Занятие</div>
+        <div class="sess-meta" id="sess-meta"></div>
+        <button class="icon-btn small" id="btn-more" aria-label="Меню занятия"></button>
+      </div>
+      <div class="stepper hidden" id="stepper"></div>
     </header>
     <div id="feed" class="feed"></div>
     <div id="typing" class="typing hidden"><span class="dots"><i></i><i></i><i></i></span><span id="typing-label">думает…</span></div>
+    <div id="actions" class="actions hidden"></div>
     <footer class="composer" id="composer">
       <div class="rec hidden" id="rec">
-        <button class="icon-btn" id="rec-cancel" aria-label="Отменить">✕</button>
-        <div class="rec-mid"><span class="rec-dot"></span><span id="rec-time">0:00</span><canvas id="rec-wave" width="200" height="28"></canvas></div>
-        <button class="send-btn" id="rec-send" aria-label="Отправить">➤</button>
+        <button class="txt-btn" id="rec-cancel">Удалить</button>
+        <div class="rec-mid"><span class="rec-dot"></span><b id="rec-time">0:00</b><canvas id="rec-wave" width="240" height="32"></canvas></div>
+        <button class="stop-btn" id="rec-stop" aria-label="Остановить"></button>
+      </div>
+      <div class="review hidden" id="review">
+        <button class="txt-btn" id="rev-redo">Заново</button>
+        <div class="rev-mid" id="rev-player"></div>
+        <button class="send-btn" id="rev-send" aria-label="Отправить"></button>
       </div>
       <div class="write" id="write">
-        <textarea id="input" rows="1" placeholder="Ответ текстом…"></textarea>
-        <button class="send-btn hidden" id="send" aria-label="Отправить">➤</button>
-        <button class="mic-btn" id="mic" aria-label="Записать голос">🎙</button>
+        <textarea id="input" rows="1" placeholder="Ответ текстом…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
+        <button class="send-btn hidden" id="send" aria-label="Отправить"></button>
+        <button class="mic-btn" id="mic" aria-label="Записать голос"></button>
       </div>
     </footer>
   </main>
   <main id="screen-progress" class="screen"></main>
-  <nav class="tabs">
-    <button data-tab="home" class="active"><span>🏠</span>Главная</button>
-    <button data-tab="session"><span>💬</span>Занятие<i class="badge hidden" id="live-dot"></i></button>
-    <button data-tab="progress"><span>📊</span>Прогресс</button>
+  <nav class="tabs" id="tabs">
+    <button data-tab="home" class="active"><i data-ic="home"></i>Главная</button>
+    <button data-tab="session"><i data-ic="chat"></i>Занятие<b class="badge hidden" id="live-dot"></b></button>
+    <button data-tab="progress"><i data-ic="chart"></i>Прогресс</button>
   </nav>
+  <div id="fallback-main" class="fallback-main hidden"><button id="fb-main"></button></div>
   <div id="toast" class="toast hidden"></div>
 </div>
 <script src="app.js"></script>
