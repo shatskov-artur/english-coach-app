@@ -210,7 +210,7 @@
     scr.append(el("h2", null, "Другие режимы"));
     const modes = el("div", "modes");
     [["talk", "Поболтать", "/chat"], ["mic", "Говорение", "/speak"], ["target", "Интервью", "/interview"], ["phones", "Аудирование", "/listen"],
-     ["pen", "Письмо", "/write"], ["cards", "Карточки", "/cards"], ["test", "Тест", "/quiz"], ["wave", "Замер", "/probe"], ["puzzle", "Упражнения", "/drill"]]
+     ["pen", "Письмо", "/write"], ["book", "Новое слово", "/learn"], ["cards", "Карточки", "/cards"], ["test", "Тест", "/quiz"], ["wave", "Замер", "/probe"], ["puzzle", "Упражнения", "/drill"]]
       .forEach(([ic, t, c]) => { const b = el("button", "mode", `${icon(ic)}${t}`); b.onclick = () => cmd(c); modes.append(b); });
     scr.append(modes);
 
@@ -387,6 +387,17 @@
     n.innerHTML = h;
     return n;
   }
+  function viewLearn(v) {
+    const n = el("div", "lc");
+    let h = `<div class="kind">📌 Новая конструкция${v.dup ? " · уже в словаре" : ""}</div><div class="ask-topic">${esc(v.phrase)}</div>
+      <div class="sum-sub" style="font-size:15px">${esc(v.meaning)}</div>`;
+    if (v.use) h += `<div class="vrow"><span class="k">Когда использовать</span>${esc(v.use)}</div>`;
+    (v.examples || []).forEach((e, i) => { h += `<div class="hintbox" style="margin-top:8px">${esc(e)}${v.examples_ru && v.examples_ru[i] ? `<small style="margin:4px 0 0">${esc(v.examples_ru[i])}</small>` : ""}</div>`; });
+    if (v.memory) h += `<div class="vrow"><span class="k">Как запомнить</span>${esc(v.memory)}</div>`;
+    h += `<div class="vfoot">${v.dup ? "Вернётся в карточках сегодня." : "В словаре: сегодня и дальше по расписанию — сказать или написать самому."}</div>`;
+    n.innerHTML = h;
+    return n;
+  }
   function viewProbeAsk(v) {
     const n = el("div", "lc");
     n.innerHTML = `<div class="kind">${v.written ? "Письменный замер · 40–80 слов" : "Замер дня · 45–90 секунд голосом"}</div>
@@ -409,6 +420,8 @@
     else if (v && v.type === "summary") node = viewSummary(v);
     else if (v && v.type === "probe") node = viewProbe(v);
     else if (v && v.type === "probe_ask") node = viewProbeAsk(v);
+    else if (v && v.type === "learn") node = viewLearn(v);
+    else if (v && v.type === "learn_ask") { node = el("div", "lc", `<div class="kind">📌 Новое слово</div><div class="ask-topic">Какое слово или фразу хочешь выучить?</div><div class="ask-note">По-английски или по-русски: «look forward to», «с нетерпением жду ответа», «deadline».</div>`); }
     else { node = el("div", "msg"); node.append(sanitize(it.html)); }
     node.dataset.id = it.id;
     return node;
@@ -509,7 +522,7 @@
   const PLACEHOLDER = { fix: "Исправленное предложение…", cloze: "Слово или всё предложение…", translate: "Перевод на английский…" };
   function renderComposer() {
     const a = S.active || {};
-    const voiceOK = S.quiet === "off" && a.mode !== "probe_w";
+    const voiceOK = S.quiet === "off" && a.mode !== "probe_w" && a.mode !== "learn";
     $("#composer").classList.toggle("hidden", !a.mode);
     const mic = $("#mic");
     mic.classList.toggle("hidden", !voiceOK || $("#input").value.trim().length > 0);
@@ -518,6 +531,7 @@
     const lastCard = [...S.items.values()].sort((x, y) => y.id - x.id).find((x) => x.view && x.view.type === "card");
     $("#input").placeholder = a.mode === "probe" ? "Или напиши, если сейчас неудобно говорить…"
       : a.mode === "probe_w" ? "Твой текст, 40–80 слов…"
+      : a.mode === "learn" ? "Слово или фраза…"
       : a.mode === "cards" && lastCard ? (PLACEHOLDER[lastCard.view.kind] || "Ответ…") : "Ответ текстом…";
   }
   function renderSession() {
@@ -824,6 +838,14 @@
       p.errors.forEach(([k, n]) => { const r = el("div", "li", `<div class="nm">${esc(CAT_RU[k] || k)}</div><div class="pc">${n}×</div><div class="go">Тренировать ›</div>`); r.onclick = () => cmd("/drill", k); c.append(r); });
       scr.append(c);
     }
+    scr.append(el("h2", null, `Мой словарь · ${p.phrases.length}`));
+    if (p.phrases.length) {
+      const c = el("div", "card list");
+      const LV = { new: ["новая", "st-new"], hard: ["трудно", "st-once"], learning: ["учу", "st-practised"], fluent: ["знаю", "st-fluent"] };
+      p.phrases.slice(0, 30).forEach((x) => c.append(el("div", "li", `<div class="nm"><b style="font-weight:600">${esc(x.phrase)}</b><br><span class="muted" style="font-size:12.5px">${esc(x.meaning)}</span></div><div class="pc ${LV[x.level][1]}">${LV[x.level][0]}</div>`)));
+      scr.append(c);
+    }
+    const addb = el("button", "btn ghost", "📌 Добавить слово или фразу"); addb.style.marginTop = "8px"; addb.onclick = () => cmd("/learn"); scr.append(addb);
     scr.append(el("h2", null, "Повторы на 7 дней"));
     scr.append(chart("Карточек к повтору", "", p.forecast, null, { bar: true }));
     if (p.probes.length > 1) {
