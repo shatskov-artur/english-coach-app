@@ -387,6 +387,16 @@
     n.innerHTML = h;
     return n;
   }
+  function viewExplain(v) {
+    const n = el("div", "lc");
+    let h = `<div class="kind">📘 Разбор правила</div><div class="ask-topic" style="font-size:17px">${esc(v.title)}</div><div class="vcomment" style="color:var(--text)">${esc(v.core_ru)}</div>`;
+    if (v.when_ru && v.when_ru.length) h += '<div class="lines">' + v.when_ru.map((w) => `<div class="li"><span>•</span><span class="t">${esc(w)}</span></div>`).join("") + "</div>";
+    (v.examples || []).forEach((e) => { h += `<div class="hintbox" style="margin-top:8px">${esc(e.en)}<small style="margin:4px 0 0">${esc(e.ru)}</small></div>`; });
+    if (v.contrast_ru) h += `<div class="vrow"><span class="k">Не перепутай</span>${esc(v.contrast_ru)}</div>`;
+    if (v.check_ru) h += `<div class="vrow"><span class="k">Как проверить себя</span>${esc(v.check_ru)}</div>`;
+    n.innerHTML = h;
+    return n;
+  }
   function viewLearn(v) {
     const n = el("div", "lc");
     let h = `<div class="kind">📌 Новая конструкция${v.dup ? " · уже в словаре" : ""}</div><div class="ask-topic">${esc(v.phrase)}</div>
@@ -421,6 +431,7 @@
     else if (v && v.type === "probe") node = viewProbe(v);
     else if (v && v.type === "probe_ask") node = viewProbeAsk(v);
     else if (v && v.type === "learn") node = viewLearn(v);
+    else if (v && v.type === "explain") node = viewExplain(v);
     else if (v && v.type === "learn_ask") { node = el("div", "lc", `<div class="kind">📌 Новое слово</div><div class="ask-topic">Какое слово или фразу хочешь выучить?</div><div class="ask-note">По-английски или по-русски: «look forward to», «с нетерпением жду ответа», «deadline».</div>`); }
     else { node = el("div", "msg"); node.append(sanitize(it.html)); }
     node.dataset.id = it.id;
@@ -442,7 +453,7 @@
         node = renderItem(it, fresh); node._key = key; S.nodes.set(it.id, node);
         if (fresh) {
           S.seen.add(it.id);
-          if (it.view && ["card", "verdict", "summary", "probe", "probe_ask"].includes(it.view.type)) S.focusNode = node;
+          if (it.view && ["card", "verdict", "summary", "probe", "probe_ask", "learn", "explain"].includes(it.view.type)) S.focusNode = node;
           if (it.view && it.view.type === "verdict") haptic("notificationOccurred", it.view.verdict === "correct" ? "success" : it.view.verdict === "almost" ? "warning" : "error");
         }
       }
